@@ -1,0 +1,86 @@
+# Model Architecture, Hardware Selection & Risk Scoring Configuration
+
+hardware:
+  device: "auto" # auto | cuda | cpu
+  min_free_vram_mb: 1024
+  gpu_enabled_models:
+    - "pytorch_mlp"
+    - "pytorch_autoencoder"
+    - "xgboost"
+  allow_cudf_on_linux: true
+
+risk_scoring:
+  low_threshold: 0.30
+  high_threshold: 0.70
+  classification_threshold: 0.50
+  actions:
+    LOW: "ALLOW"
+    MEDIUM: "STEP_UP_AUTH"
+    HIGH: "REVIEW"
+
+business_impact:
+  false_positive_cost_kes: 150.0
+  investigation_cost_kes: 250.0
+  fraud_recovery_rate: 0.15
+
+models:
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+    class_weight: "balanced"
+
+  decision_tree:
+    max_depth: 12
+    min_samples_leaf: 50
+    class_weight: "balanced"
+
+  random_forest:
+    n_estimators: 200
+    max_depth: 16
+    min_samples_leaf: 20
+    class_weight: "balanced_subsample"
+    n_jobs: -1
+
+  hist_gradient_boosting:
+    max_iter: 300
+    max_depth: 8
+    learning_rate: 0.05
+    l2_regularization: 1.0
+
+  xgboost:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    max_bin: 256
+    tree_method: "hist"
+    eval_metric: "aucpr"
+
+  lightgbm:
+    n_estimators: 500
+    num_leaves: 63
+    max_depth: -1
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    is_unbalance: true
+    n_jobs: -1
+
+  catboost:
+    iterations: 500
+    depth: 6
+    learning_rate: 0.05
+    auto_class_weights: "Balanced"
+    eval_metric: "PRAUC"
+
+  pytorch_mlp:
+    hidden_dims: [256, 128, 64]
+    dropout: 0.25
+    use_batch_norm: true
+    embedding_dropout: 0.10
+
+  isolation_forest:
+    n_estimators: 200
+    contamination: 0.02
+    n_jobs: -1

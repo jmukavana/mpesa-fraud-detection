@@ -1,0 +1,112 @@
+[project]
+name = "mpesa-fraud-detection"
+version = "0.1.0"
+description = "Production-oriented M-Pesa Fraud Detection Platform with synthetic Kenyan mobile-money simulation, GPU-accelerated ML/DL, SHAP explainability, FastAPI serving, and MLOps monitoring."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "catboost>=1.2.10",
+    "celery>=5.7.0",
+    "dvc>=3.67.1",
+    "evidently>=0.4.36",
+    "faker>=40.69.0",
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
+    "imbalanced-learn>=0.14.2",
+    "lightgbm>=4.7.0",
+    "matplotlib>=3.11.2",
+    "mlflow>=3.18.0",
+    "numpy>=2.5.5",
+    "nvidia-ml-py>=13.615.71",
+    "optuna>=5.1.0",
+    "pandas>=2.2.0,<3.0.0",
+    "plotly>=7.2.0",
+    "polars>=2.2.0",
+    "prometheus-client>=0.26.0",
+    "psycopg[binary]>=3.3.9",
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
+    "redis>=8.2.0",
+    "rich>=15.0.0",
+    "scikit-learn>=1.9.1",
+    "seaborn>=0.13.2",
+    "shap>=0.54.1",
+    "sqlalchemy>=2.1.9",
+    "structlog>=26.1.0",
+    "typer>=0.29.3",
+    "uvicorn[standard]>=0.55.0",
+    "xgboost>=3.4.1",
+]
+
+[project.optional-dependencies]
+cpu = ["torch>=2.5.0"]
+cu126 = ["torch>=2.5.0"]
+
+[project.scripts]
+mpesa-fraud = "mpesa_fraud.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "mpesa_fraud"
+module-root = "src"
+
+[tool.uv]
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "cu126" },
+    ],
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cu126" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-ra -q"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: fast unit tests without external services",
+    "integration: integration tests across modules or hardware",
+    "gpu: tests requiring an active NVIDIA CUDA GPU",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "nbformat>=5.11.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]

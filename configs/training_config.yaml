@@ -1,0 +1,38 @@
+# Training, Hyperparameter Optimization & MLflow Experiment Tracking Configuration
+
+seed: 42
+primary_metric: "pr_auc"
+evaluation_k_values: [100, 500, 1000, 5000]
+
+pytorch:
+  batch_size: 1024
+  eval_batch_size: 4096
+  epochs: 30
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  early_stopping_patience: 5
+  use_amp: true
+  grad_clip_norm: 1.0
+  num_workers: 0
+  checkpoint_dir: "models/checkpoints"
+
+optuna:
+  enabled: true
+  n_trials: 20
+  timeout_seconds: 1800
+  direction: "maximize"
+  metric: "pr_auc"
+  sampler_seed: 42
+
+mlflow:
+  tracking_uri: "sqlite:///mlruns/mlflow.db"
+  experiment_name: "mpesa-fraud-detection"
+  registered_model_name: "mpesa-fraud-detector"
+  aliases:
+    development: "development"
+    staging: "staging"
+    production: "production"
+
+artifacts:
+  models_dir: "models"
+  reports_dir: "reports"

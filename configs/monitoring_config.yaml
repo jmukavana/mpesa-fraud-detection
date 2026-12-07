@@ -1,0 +1,29 @@
+# Production Monitoring, Drift Detection & Retraining Gate Configuration
+
+drift:
+  psi_threshold: 0.20
+  drifted_feature_share_threshold: 0.30
+  prediction_drift_threshold: 0.15
+  reference_window_size: 50000
+  current_window_size: 10000
+  report_output_dir: "reports/monitoring"
+
+performance_gates:
+  min_pr_auc: 0.70
+  min_roc_auc: 0.85
+  min_recall: 0.70
+  min_f2: 0.65
+  max_fpr: 0.05
+  require_improvement_over_production: true
+  min_pr_auc_delta: 0.005
+
+retraining:
+  min_new_labeled_samples: 10000
+  max_days_since_last_train: 30
+  trigger_on_data_drift: true
+  trigger_on_performance_degradation: true
+  auto_promote_without_gate: false
+
+prometheus:
+  metrics_prefix: "mpesa_fraud"
+  latency_buckets_seconds: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5]

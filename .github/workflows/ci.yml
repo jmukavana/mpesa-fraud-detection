@@ -1,0 +1,41 @@
+name: M-Pesa Fraud Detection CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12 and sync CPU environment
+        run: uv sync --frozen --extra cpu --dev
+
+      - name: Validate YAML configurations
+        run: uv run --no-sync mpesa-fraud validate-config
+
+      - name: Run Ruff linter
+        run: uv run --no-sync ruff check src tests scripts
+
+      - name: Run unit & CPU integration tests
+        run: uv run --no-sync pytest -m "not gpu" -v --cov=mpesa_fraud --cov-report=term-missing
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build CPU Docker image
+        run: docker build --build-arg TORCH_EXTRA=cpu -t mpesa-fraud-api:ci .

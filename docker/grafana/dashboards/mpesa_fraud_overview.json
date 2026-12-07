@@ -1,0 +1,73 @@
+{
+  "id": null,
+  "uid": "mpesa-fraud-overview",
+  "title": "M-Pesa Fraud Detection — Operational & ML Overview",
+  "tags": ["mpesa", "fraud", "mlops"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Predictions Per Second by Risk Level",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (risk_level) (rate(mpesa_fraud_predictions_total[1m]))",
+          "legendFormat": "{{risk_level}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Prediction Latency P95 & P99 (Seconds)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(mpesa_fraud_prediction_latency_seconds_bucket[5m])) by (le))",
+          "legendFormat": "P95"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(mpesa_fraud_prediction_latency_seconds_bucket[5m])) by (le))",
+          "legendFormat": "P99"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Suspicious Transaction Rate (5m)",
+      "gridPos": { "x": 0, "y": 8, "w": 8, "h": 6 },
+      "targets": [
+        {
+          "expr": "sum(rate(mpesa_fraud_predictions_total{prediction=\"SUSPICIOUS\"}[5m])) / clamp_min(sum(rate(mpesa_fraud_predictions_total[5m])), 1e-6)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "API Error Count",
+      "gridPos": { "x": 8, "y": 8, "w": 8, "h": 6 },
+      "targets": [
+        {
+          "expr": "sum(mpesa_fraud_api_errors_total)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "heatmap",
+      "title": "Fraud Probability Score Distribution",
+      "gridPos": { "x": 16, "y": 8, "w": 8, "h": 6 },
+      "targets": [
+        {
+          "expr": "sum(increase(mpesa_fraud_fraud_probability_bucket[5m])) by (le)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+stages:
+  generate_data:
+    cmd: uv run --no-sync mpesa-fraud generate-data
+    deps:
+      - configs/data_config.yaml
+      - src/mpesa_fraud/data_generation
+    outs:
+      - data/raw/transactions.parquet
+      - data/raw/scenario_labels.parquet
+      - data/raw/generation_metadata.json
+
+  prepare_data:
+    cmd: uv run --no-sync mpesa-fraud prepare-data
+    deps:
+      - data/raw/transactions.parquet
+      - src/mpesa_fraud/data_validation
+      - src/mpesa_fraud/feature_engineering
+      - src/mpesa_fraud/preprocessing
+    outs:
+      - data/validated/transactions.parquet
+      - data/features/features.parquet
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/test.parquet
+      - models/preprocessor.joblib
+    metrics:
+      - reports/data_quality_report.json:
+          cache: false
+
+  eda:
+    cmd: uv run --no-sync mpesa-fraud run-eda
+    deps:
+      - data/features/features.parquet
+      - src/mpesa_fraud/exploration
+    outs:
+      - reports/eda/eda_report.md
+      - reports/eda/eda_summary.json
+
+  train:
+    cmd: uv run --no-sync mpesa-fraud train
+    deps:
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/test.parquet
+      - models/preprocessor.joblib
+      - configs/model_config.yaml
+      - configs/training_config.yaml
+      - src/mpesa_fraud/models
+      - src/mpesa_fraud/training
+    outs:
+      - models/production
+      - reports/evaluation/model_comparison.md
+      - reports/explainability/shap_global_importance.json
+    metrics:
+      - reports/evaluation/model_comparison.json:
+          cache: false
+
+  monitor_drift:
+    cmd: uv run --no-sync mpesa-fraud monitor-drift
+    deps:
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+      - models/production
+      - configs/monitoring_config.yaml
+      - src/mpesa_fraud/monitoring
+    outs:
+      - reports/monitoring/evidently_drift_report.html
+    metrics:
+      - reports/monitoring/drift_summary.json:
+          cache: false

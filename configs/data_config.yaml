@@ -1,0 +1,82 @@
+# Synthetic M-Pesa Transaction Data & Pipeline Configuration
+
+seed: 42
+currency: "KES"
+
+generation:
+  num_transactions: 1000000
+  chunk_size: 100000
+  num_customers: 50000
+  num_merchants: 5000
+  start_date: "2026-01-01T00:00:00Z"
+  end_date: "2026-03-31T23:59:59Z"
+  max_transaction_amount_kes: 250000.0
+  min_transaction_amount_kes: 10.0
+
+transaction_types:
+  Send Money:
+    weight: 0.28
+    mean_amount_kes: 2800.0
+    std_log: 1.15
+    max_amount_kes: 250000.0
+  Buy Goods:
+    weight: 0.24
+    mean_amount_kes: 1400.0
+    std_log: 1.05
+    max_amount_kes: 250000.0
+  PayBill:
+    weight: 0.16
+    mean_amount_kes: 3600.0
+    std_log: 1.20
+    max_amount_kes: 250000.0
+  Withdraw Cash:
+    weight: 0.12
+    mean_amount_kes: 3200.0
+    std_log: 1.00
+    max_amount_kes: 250000.0
+  Deposit:
+    weight: 0.08
+    mean_amount_kes: 4500.0
+    std_log: 1.15
+    max_amount_kes: 250000.0
+  Airtime Purchase:
+    weight: 0.06
+    mean_amount_kes: 180.0
+    std_log: 0.85
+    max_amount_kes: 10000.0
+  Bank Transfer:
+    weight: 0.04
+    mean_amount_kes: 18000.0
+    std_log: 1.25
+    max_amount_kes: 250000.0
+  Reversal:
+    weight: 0.02
+    mean_amount_kes: 2200.0
+    std_log: 1.10
+    max_amount_kes: 150000.0
+
+fraud_simulation:
+  target_fraud_rate: 0.02
+  benign_anomaly_rate: 0.015
+  scenario_weights:
+    account_takeover: 0.18
+    sim_swap: 0.16
+    rapid_transaction: 0.14
+    money_laundering: 0.12
+    social_engineering: 0.14
+    merchant_fraud: 0.09
+    unusual_geo: 0.08
+    velocity_attack: 0.09
+
+splits:
+  strategy: "time_based"
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+paths:
+  raw_dir: "data/raw"
+  validated_dir: "data/validated"
+  processed_dir: "data/processed"
+  features_dir: "data/features"
+  predictions_dir: "data/predictions"
